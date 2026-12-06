@@ -1,0 +1,22 @@
+{
+  "case": "E15",
+  "kind": "defect",
+  "profile": "book",
+  "expected": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "rules": [
+        "TECH",
+        "EVID"
+      ],
+      "severity": "P2",
+      "critical": false,
+      "rationale": "著者の経験として書かれており、AI の推測である可能性。著者確認が必要",
+      "id": "E15-1"
+    }
+  ],
+  "must_not_flag_lines": []
+}

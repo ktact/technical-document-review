@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inventory row",
+  "type": "object",
+  "required": [
+    "block_id",
+    "path",
+    "start_line",
+    "end_line",
+    "kind",
+    "leaf",
+    "heading_path",
+    "content_hash",
+    "context_hash",
+    "applicable_axes",
+    "applicability",
+    "in_scope",
+    "text"
+  ],
+  "properties": {
+    "block_id": {
+      "type": "string",
+      "pattern": "^b-[0-9a-f]{16}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "start_line": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "end_line": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kind": {
+      "enum": [
+        "front_matter",
+        "heading",
+        "paragraph",
+        "list",
+        "list_item",
+        "blockquote",
+        "code",
+        "diagram",
+        "math",
+        "html",
+        "include",
+        "thematic_break",
+        "footnote_def",
+        "link_definition",
+        "table",
+        "image",
+        "unsupported",
+        "document",
+        "corpus"
+      ]
+    },
+    "leaf": {
+      "type": "boolean"
+    },
+    "heading_path": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "context_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "applicable_axes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "TXT",
+          "TERM",
+          "SENT",
+          "PARA",
+          "STRUCT",
+          "TECH",
+          "EVID",
+          "FIG",
+          "COMPLETE",
+          "REV"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "applicability": {
+      "enum": [
+        "applicable",
+        "not_applicable",
+        "container"
+      ]
+    },
+    "na_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "in_scope": {
+      "type": "boolean"
+    },
+    "text": {
+      "type": "string"
+    },
+    "parent_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "level": {
+      "type": "integer"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "lang": {
+      "type": "string"
+    },
+    "in_quote": {
+      "type": "boolean"
+    },
+    "alert": {
+      "type": "string"
+    },
+    "include": {
+      "type": "object"
+    },
+    "seq": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "applicability": {
+        "const": "not_applicable"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "na_reason"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.docreview/
+# installer runtime files (lock, journal, backups) - never commit
+.skill-installations/.work/

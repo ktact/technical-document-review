@@ -1,0 +1,16 @@
+{
+  "_comment": "Optional Claude Code adapter (merge into .claude/settings.json manually after checking the current hooks documentation; hook input/variables differ between client versions). Runs a light lint after edits. A hook does NOT prove that an AI review happened; it only surfaces deterministic candidates. Not installed by default and not verified by the automated tests.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 skills/technical-document-review/scripts/docreview.py inventory --root . --out .docreview/hook --force >/dev/null 2>&1 && python3 skills/technical-document-review/scripts/docreview.py lint --run .docreview/hook | tail -5 || true"
+          }
+        ]
+      }
+    ]
+  }
+}

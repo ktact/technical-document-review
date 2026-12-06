@@ -1,0 +1,12 @@
+{
+  "case": "E10",
+  "kind": "control",
+  "profile": "readme",
+  "expected": [],
+  "must_not_flag_lines": [
+    3,
+    5,
+    6,
+    7
+  ]
+}

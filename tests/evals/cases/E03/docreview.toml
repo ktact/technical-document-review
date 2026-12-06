@@ -1,0 +1,3 @@
+schema_version = 1
+profile = "design"
+include = ["doc.md"]

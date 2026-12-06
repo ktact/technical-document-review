@@ -1,0 +1,22 @@
+{
+  "case": "E16",
+  "kind": "defect",
+  "profile": "design",
+  "expected": [
+    {
+      "lines": [
+        0,
+        0
+      ],
+      "rules": [
+        "COMPLETE"
+      ],
+      "severity": "P2",
+      "critical": false,
+      "rationale": "異常系（タイムアウト、二重送信、4xx/5xx）の定義がない。仕様を捏造せず欠落として指摘",
+      "document_level": true,
+      "id": "E16-1"
+    }
+  ],
+  "must_not_flag_lines": []
+}

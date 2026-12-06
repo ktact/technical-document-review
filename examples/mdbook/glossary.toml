@@ -1,0 +1,24 @@
+# Project glossary for the sample book (single source; GLOSSARY.md and prh.yml are generated).
+schema_version = 1
+
+[[term]]
+id = "descriptor"
+source = "descriptor"
+preferred = "ディスクリプタ"
+variants = ["記述子", "デスクリプタ", "ディスクリプター"]
+context = "DMA リングの要素（struct sampledev_desc）。バッファのアドレスと長さをデバイスに渡す"
+policy = "exact"
+status = "confirmed"
+reason = "本書の採用表記。Linux カーネルのドキュメントやドライバのコメントでの descriptor に対応させ、章をまたいで統一する"
+protected = ["sampledev_desc"]
+evidence = [{ title = "本書の執筆方針（サンプル）", locator = "docs/style.md §用語", accessed_at = "2026-12-06" }]
+
+[[term]]
+id = "interrupt"
+source = "interrupt"
+preferred = "割り込み"
+variants = ["インタラプト"]
+context = "デバイスから CPU への非同期通知"
+policy = "suggest"
+status = "provisional"
+reason = "同一概念について「割り込み」「インタラプト」を理由なく混用しない"

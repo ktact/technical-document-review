@@ -1,0 +1,54 @@
+# docreview.toml - project configuration for technical-document-review.
+# Precedence: built-in defaults < profile < this file < CLI arguments.
+# The effective configuration is saved in every run (config.effective.json).
+schema_version = 1
+language = "ja"
+profile = "book"            # generic / book / tutorial / design / specification /
+                            # api-reference / research / runbook / test-spec / readme / adr
+include = ["book/src/**/*.md"]
+exclude = ["book/src/generated/**"]   # a declaration of scope: reported with reasons
+output_dir = ".docreview"
+
+[style]
+voice = "desu-masu"         # desu-masu / dearu / preserve
+list_voice = "independent"  # independent: 箇条書きは地の文と違う文体でもよい / same: 箇条書きも同じ文体で検査する
+term_policy = "glossary.toml"   # project glossary (relative to this file); "" = none
+use_builtin_glossary = true     # built-in examples are suggestions only
+max_sentence_chars = 150        # 0 disables TXT-004
+protect_blockquotes = true      # quoted source text is never re-worded by lint
+
+[lint]
+disable = []                # check ids, e.g. ["SENT-004/demonstrative-start"]
+strict = false              # true: `lint` exits 1 on violations
+
+[review]
+max_blocks = 40
+split_level = 2             # start a new batch at headings of this level or higher
+context_blocks = 2          # context blocks shown before/after each batch
+document_level = true       # document / corpus units for STRUCT, COMPLETE, TERM
+
+[gate]
+require_full_coverage = true
+fail_on = ["P1", "P2"]      # must include P1
+require_evidence_for_high_risk = true
+require_revision_verification = true
+lint_violations_fail = true
+
+[evidence]
+source_roots = ["src", "tests"]
+allow_network = false
+
+[companions]
+yomiyasu = "auto"           # companion skill yomiyasu: auto / on / off (TXT-006 candidates)
+yomiyasu_doc_type = ""      # yomiyasu --doc-type; "" = derived from the profile
+yomiyasu_allow = []         # words never imported from yomiyasu / textlint (glossary terms are always excluded)
+textlint = "auto"           # the project's own node_modules/.bin/textlint + .textlintrc (TXT-007 candidates)
+
+# Approved exceptions (reported as pass_with_exceptions).
+# [[exception]]
+# rule_id = "STRUCT-005/broken-link"   # rule id or check id
+# paths = ["book/src/appendix/*.md"]
+# match = "../generated/api.html"
+# reason = "生成物へのリンク。ビルド後に存在する"
+# approved_by = "author"
+# expires = 2027-03-31

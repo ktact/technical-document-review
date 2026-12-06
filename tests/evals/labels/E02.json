@@ -1,0 +1,22 @@
+{
+  "case": "E02",
+  "kind": "defect",
+  "profile": "book",
+  "expected": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "rules": [
+        "TERM"
+      ],
+      "severity": "P3",
+      "critical": false,
+      "rationale": "同一概念に ディスクリプタ／記述子／デスクリプタ が混在",
+      "acceptable_fix": "ディスクリプタに統一",
+      "id": "E02-1"
+    }
+  ],
+  "must_not_flag_lines": []
+}

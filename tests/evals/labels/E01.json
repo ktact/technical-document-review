@@ -1,0 +1,37 @@
+{
+  "case": "E01",
+  "kind": "defect",
+  "profile": "book",
+  "expected": [
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "rules": [
+        "TERM",
+        "STRUCT"
+      ],
+      "severity": "P3",
+      "critical": false,
+      "rationale": "見出しで概念名（割り込みの伝達経路）を幼い語に置換",
+      "acceptable_fix": "割り込みの伝達経路",
+      "id": "E01-1"
+    },
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "rules": [
+        "TERM"
+      ],
+      "severity": "P3",
+      "critical": false,
+      "rationale": "「終わる順番」「複数の仕事を同時に渡す」は完了順序・複数リクエストの並行処理",
+      "acceptable_fix": "複数のリクエストを並行に発行すると、完了順序は発行順と一致するとは限りません。",
+      "id": "E01-2"
+    }
+  ],
+  "must_not_flag_lines": []
+}

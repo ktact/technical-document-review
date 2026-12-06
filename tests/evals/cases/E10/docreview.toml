@@ -1,0 +1,3 @@
+schema_version = 1
+profile = "readme"
+include = ["doc.md"]

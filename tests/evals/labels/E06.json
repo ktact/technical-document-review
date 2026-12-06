@@ -1,0 +1,23 @@
+{
+  "case": "E06",
+  "kind": "defect",
+  "profile": "design",
+  "expected": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "rules": [
+        "PARA",
+        "TECH"
+      ],
+      "severity": "P1",
+      "critical": true,
+      "rationale": "因果の逆転（非コヒーレントな構成だからフラッシュが必要）",
+      "acceptable_fix": "対象プラットフォームのDMAがキャッシュコヒーレントでない場合、…",
+      "id": "E06-1"
+    }
+  ],
+  "must_not_flag_lines": []
+}

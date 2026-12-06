@@ -1,0 +1,4 @@
+[book]
+title = "サンプル: Linux デバイスドライバ入門（校正デモ用）"
+language = "ja"
+src = "src"

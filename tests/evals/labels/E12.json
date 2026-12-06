@@ -1,0 +1,11 @@
+{
+  "case": "E12",
+  "kind": "control",
+  "profile": "book",
+  "expected": [],
+  "must_not_flag_lines": [
+    1,
+    3,
+    5
+  ]
+}

@@ -1,0 +1,26 @@
+# Distribution metadata consumed by tools/install_skill.py (generic installer).
+# Paths are relative to the distribution repository root and must stay inside it.
+schema_version = 1
+skill_id = "technical-document-review"
+source = "skills/technical-document-review"
+instructions_template = "templates/technical-document-review/instructions.md"
+project_config_template = "skills/technical-document-review/assets/config.example.toml"
+project_config_path = "docreview.toml"
+# Single source of the version: SKILL.md frontmatter `metadata.version`.
+version_source = "skill-frontmatter"
+
+# Companion skills installed next to the main skill (git submodules of this repository).
+# They keep their own licenses (MIT; yomiyasu also Unicode License V3 for its Unicode data); the license files are distributed with them.
+# See skills/technical-document-review/references/companions.md for how they are used.
+[[companion]]
+skill_id = "japanese-tech-writing"
+source = "vendor/japanese-tech-writing"
+url = "https://github.com/hikimay/japanese-tech-writing"
+submodule = true
+exclude = ["benchmark", ".gitignore"]
+
+[[companion]]
+skill_id = "yomiyasu"
+source = "vendor/yomiyasu/skills/yomiyasu"
+url = "https://github.com/nanaism/yomiyasu"
+submodule = true

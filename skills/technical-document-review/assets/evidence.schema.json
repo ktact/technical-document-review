@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "evidence record",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "title",
+    "version",
+    "locator",
+    "url_or_path",
+    "accessed_at",
+    "relevant_excerpt_or_summary",
+    "relation_to_claim",
+    "verification_method"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^E-[A-Za-z0-9_.-]+$"
+    },
+    "kind": {
+      "enum": [
+        "specification",
+        "manual",
+        "source_code",
+        "test",
+        "experiment_log",
+        "design_discussion",
+        "book",
+        "article",
+        "web",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "locator": {
+      "type": "string",
+      "minLength": 1
+    },
+    "url_or_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+    },
+    "relevant_excerpt_or_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "relation_to_claim": {
+      "enum": [
+        "supports",
+        "contradicts",
+        "partially_supports",
+        "context"
+      ]
+    },
+    "verification_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license_note": {
+      "type": "string"
+    },
+    "carried_from": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

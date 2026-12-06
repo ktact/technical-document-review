@@ -1,0 +1,8 @@
+schema_version = 1
+language = "ja"
+profile = "design"
+include = ["*.md"]
+output_dir = ".docreview"
+
+[style]
+voice = "dearu"

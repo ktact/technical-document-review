@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "review record",
+  "type": "object",
+  "required": [
+    "block_id",
+    "content_hash",
+    "context_hash",
+    "status",
+    "axes",
+    "finding_ids",
+    "claim_ids",
+    "reviewer",
+    "policy_version",
+    "notes"
+  ],
+  "properties": {
+    "block_id": {
+      "type": "string",
+      "pattern": "^b-[0-9a-f]{16}$"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "context_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "reviewed",
+        "blocked",
+        "not_applicable"
+      ]
+    },
+    "axes": {
+      "type": "object",
+      "properties": {
+        "TXT": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "TERM": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "SENT": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "PARA": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "STRUCT": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "TECH": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "EVID": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "FIG": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "COMPLETE": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "REV": {
+          "enum": [
+            "pass",
+            "finding",
+            "blocked",
+            "not_applicable",
+            "pending"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "finding_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer_kind": {
+      "enum": [
+        "ai",
+        "human"
+      ]
+    },
+    "independent": {
+      "type": "boolean"
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "carried_from": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "blocked",
+              "not_applicable"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "notes": {
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

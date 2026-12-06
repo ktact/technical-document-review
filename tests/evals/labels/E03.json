@@ -1,0 +1,10 @@
+{
+  "case": "E03",
+  "kind": "control",
+  "profile": "design",
+  "expected": [],
+  "must_not_flag_lines": [
+    3,
+    5
+  ]
+}

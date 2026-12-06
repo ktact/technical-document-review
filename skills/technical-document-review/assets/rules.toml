@@ -1,0 +1,982 @@
+# technical-document-review rule catalog (policy).
+# Each rule: id, axis, title, purpose, applicability, criteria, positive_examples,
+# negative_examples, exceptions, severity_default, automation, reference.
+# automation: ai | candidate | exact | hybrid
+#   candidate = lint finds places worth reading, never a confirmed defect
+#   exact     = lint decides deterministically (violation)
+#   hybrid    = lint candidates + AI judgement
+# [[rule.check]] entries are deterministic checks; type="regex" checks are
+# data-driven and carry their own [[rule.check.test]] examples. Every
+# candidate check has at least one counterexample (expect = 0).
+# Bump `version` whenever criteria change: reviews recorded under an older
+# version become stale.
+version = "0.3.0"
+
+# ---------------------------------------------------------------- TXT
+[[rule]]
+id = "TXT-001"
+axis = "TXT"
+title = "誤字・脱字・重複"
+purpose = "読者の注意を内容から逸らす表記上の誤りを取り除く。"
+applicability = "本文・見出し・表。コード・URL・引用は対象外。"
+criteria = "助詞や句読点の重複、英単語の重複、明らかな誤変換がない。"
+positive_examples = ["設定を反映する。"]
+negative_examples = ["設定をを反映する。", "the the driver"]
+exceptions = "意図的な反復（引用、強調表現）。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/japanese-editing.md"
+
+[[rule.check]]
+id = "TXT-001/duplicate-particle"
+kind = "candidate"
+pattern = "(をを|がが|にに|でで|、、|。。)"
+block_kinds = ["paragraph", "heading", "table", "footnote_def"]
+message = "助詞または句読点が重複している可能性がある。"
+[[rule.check.test]]
+text = "設定をを反映する。"
+expect = 1
+[[rule.check.test]]
+text = "`a、、b` はコード内なので対象外。設定を反映する。"
+expect = 0
+
+[[rule.check]]
+id = "TXT-001/duplicate-word"
+kind = "candidate"
+pattern = "\\b([A-Za-z]{2,})\\s+\\1\\b"
+block_kinds = ["paragraph", "heading", "table"]
+message = "英単語が重複している可能性がある。"
+[[rule.check.test]]
+text = "Load the the driver."
+expect = 1
+[[rule.check.test]]
+text = "`that that` はコード。Linux driver model."
+expect = 0
+
+[[rule]]
+id = "TXT-002"
+axis = "TXT"
+title = "文体の統一"
+purpose = "です・ます調／である調の不用意な混在を防ぐ。"
+applicability = "本文段落。箇条書きの体言止め、引用、会話例は対象外。"
+criteria = "設定された文体（style.voice）、または文書の多数派の文体に揃っている。"
+positive_examples = ["本章では割り込みの伝達経路を解説します。続いて実装を確認します。"]
+negative_examples = ["本章では割り込みの伝達経路を解説します。続いて実装を確認する。"]
+exceptions = "引用、意図的な口調、箇条書き。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/japanese-editing.md"
+
+[[rule.check]]
+id = "TXT-002/voice"
+type = "builtin"
+kind = "candidate"
+message = "文体の混在候補（builtin）。"
+
+[[rule]]
+id = "TXT-003"
+axis = "TXT"
+title = "句読点・文字種"
+purpose = "句読点と文字種の表記を文書内で一貫させる。"
+applicability = "本文・見出し・表。"
+criteria = "半角カナを使わない。全角英数字や「，．」の混用がプロジェクト規約に沿っている。"
+positive_examples = ["DMA の設定を確認する。"]
+negative_examples = ["ﾊﾞｯﾌｧを確保する。", "ＤＭＡを設定する。"]
+exceptions = "原文引用、画面表示の再現。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/japanese-editing.md"
+
+[[rule.check]]
+id = "TXT-003/halfwidth-kana"
+kind = "violation"
+pattern = "[\\uFF66-\\uFF9F]+"
+block_kinds = ["paragraph", "heading", "table", "footnote_def"]
+message = "半角カナが使われている。"
+[[rule.check.test]]
+text = "ﾊﾞｯﾌｧを確保する。"
+expect = 1
+[[rule.check.test]]
+text = "バッファを確保する。`ﾊﾞｯﾌｧ` はコード内。"
+expect = 0
+
+[[rule.check]]
+id = "TXT-003/fullwidth-alnum"
+kind = "candidate"
+pattern = "[Ａ-Ｚａ-ｚ０-９]+"
+block_kinds = ["paragraph", "heading", "table", "footnote_def"]
+message = "全角英数字が使われている。プロジェクトの表記規約を確認する。"
+[[rule.check.test]]
+text = "ＤＭＡを設定する。"
+expect = 1
+[[rule.check.test]]
+text = "DMA を設定する。"
+expect = 0
+
+[[rule.check]]
+id = "TXT-003/punctuation-mix"
+kind = "candidate"
+pattern = "[，．](?=[^\\x00-\\x7F]|$)"
+block_kinds = ["paragraph", "heading", "table", "footnote_def"]
+message = "「，．」が使われている。文書内の句読点が統一されているか確認する。"
+[[rule.check.test]]
+text = "設定を変更し，再起動する．"
+expect = 1
+[[rule.check.test]]
+text = "設定を変更し、再起動する。"
+expect = 0
+
+[[rule]]
+id = "TXT-004"
+axis = "TXT"
+title = "長すぎる文"
+purpose = "主体・条件・結論が一文に詰め込まれて読み違えられるのを防ぐ。"
+applicability = "本文段落。"
+criteria = "style.max_sentence_chars を超える文は分割を検討する（長さ自体は欠陥ではない）。"
+positive_examples = ["ドライバはディスクリプタを書き込む。その後、デバイスに通知する。"]
+negative_examples = ["（条件・例外・帰結が一文に重なり150文字を超える文）"]
+exceptions = "定義文や条件の列挙で分割すると不正確になる場合。"
+severity_default = "P4"
+automation = "candidate"
+reference = "references/japanese-editing.md"
+
+[[rule.check]]
+id = "TXT-004/long-sentence"
+type = "builtin"
+kind = "candidate"
+message = "長い文（builtin）。"
+
+[[rule]]
+id = "TXT-005"
+axis = "TXT"
+title = "Markdown 構文の破損"
+purpose = "閉じていないコードフェンス等でブロック境界が壊れ、以降の検査が無意味になるのを防ぐ。"
+applicability = "全ファイル。"
+criteria = "コードフェンス、数式、HTMLコメントが閉じている。解析不能な構文は unsupported として記録される。"
+positive_examples = ["```c ... ``` が対になっている"]
+negative_examples = ["``` を閉じずにファイルが終わる"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "exact"
+reference = "references/structure-and-headings.md"
+
+[[rule.check]]
+id = "TXT-005/unclosed"
+type = "builtin"
+kind = "violation"
+message = "閉じていない構文（builtin）。"
+
+[[rule]]
+id = "TXT-006"
+axis = "TXT"
+title = "併用スキル yomiyasu の検査候補"
+purpose = "AI の文章に多い不自然な言い回し・読点・直訳調などを、yomiyasu の決定論的な検査で拾い、精読の手掛かりにする。"
+applicability = "yomiyasu が本スキルと並べて導入されている場合の本文。コード・引用・用語集の語・識別子は取り込まない。"
+criteria = "候補ごとに原文を読み、意味（主張・条件・言い切りの強さ・用語）を変えずに直せる不自然さがあるか判断する。"
+positive_examples = ["ふだんの言い回しで意味が変わらない文"]
+negative_examples = ["見出しの直訳調や、間を作るだけの読点が続く文"]
+exceptions = "用語集の語、定着した専門用語、識別子、引用。TERM・TECH の規則と衝突する候補は採らない（references/companions.md）。"
+severity_default = "P3"
+automation = "candidate"
+reference = "references/companions.md"
+
+[[rule]]
+id = "TXT-007"
+axis = "TXT"
+title = "プロジェクトの textlint の検査候補"
+purpose = "プロジェクトが採用している textlint の規則（表記・文法・用語の辞書）を、本スキルの台帳と同じ形で扱う。"
+applicability = "対象プロジェクトに node_modules/.bin/textlint と .textlintrc がある場合の本文。コード・引用・用語集の語は取り込まない。"
+criteria = "候補ごとに原文を読み、プロジェクトの規約に照らして直すべきか判断する。textlint の結果をそのまま誤りと確定しない。"
+positive_examples = ["プロジェクトの表記規約に沿った文"]
+negative_examples = ["textlint の規則（例: 全角と半角の間のスペース）に反する文"]
+exceptions = "識別子、引用、用語集で定めた表記。TERM・TECH の規則と衝突する候補は採らない。"
+severity_default = "P3"
+automation = "candidate"
+reference = "references/companions.md"
+
+# ---------------------------------------------------------------- TERM
+[[rule]]
+id = "TERM-001"
+axis = "TERM"
+title = "定着した専門用語を優先する"
+purpose = "専門用語の過度な言い換え・直訳・造語を避け、読者が一次資料と対応付けられるようにする。"
+applicability = "本文・見出し・表・図のラベル。識別子・引用・コードは対象外。"
+criteria = "対象分野で定着した訳語・カタカナ・原語を使う。初出では必要に応じて原語と意味を併記する。比喩が仕様の説明を代替していない。"
+positive_examples = ["割り込みの伝達経路", "物理アドレス", "Scatter-Gather"]
+negative_examples = ["割り込みが届く道筋（見出しで概念名として使う場合）", "物理住所", "散布収集"]
+exceptions = "初学者向けの補足説明として平易な語を併用する場合。著者が意図した比喩。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/terminology.md"
+
+[[rule.check]]
+id = "TERM-001/glossary"
+type = "builtin"
+kind = "candidate"
+message = "用語集の変種表記（builtin）。policy=exact の用語は violation。"
+
+[[rule]]
+id = "TERM-002"
+axis = "TERM"
+title = "同じ概念には同じ表記を使う"
+purpose = "表記揺れで同一概念が別物に見えるのを防ぐ。"
+applicability = "文書全体と関連文書（ファイル横断）。"
+criteria = "同じ概念は原則同じ表記。異なる概念（queue の一般概念、型名 Queue、virtqueue 等）は無理に統合しない。"
+positive_examples = ["全章で「ディスクリプタ」に統一"]
+negative_examples = ["第2章「記述子」、第3章「ディスクリプタ」で同一概念を指す"]
+exceptions = "引用、識別子、歴史的名称、訳語比較のための併記。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/terminology.md"
+
+[[rule.check]]
+id = "TERM-002/corpus-mix"
+type = "builtin"
+kind = "candidate"
+message = "コーパス内での表記混在（builtin）。"
+
+[[rule]]
+id = "TERM-003"
+axis = "TERM"
+title = "公式名称・識別子を保持する"
+purpose = "API、レジスタ、型、機能ビット、エラーメッセージ、仕様の直接引用を検索可能なまま保つ。"
+applicability = "識別子・固有名・引用を含むすべてのブロック。"
+criteria = "原綴りを変更しない。virtio / VirtIO のような表記は対象（仕様名・識別子・一般呼称）を確認して規約化する。"
+positive_examples = ["`VIRTIO_F_VERSION_1` を交渉する"]
+negative_examples = ["バージョン1機能フラグを交渉する（識別子を消した）"]
+exceptions = "なし（言い換えるなら識別子を併記する）。"
+severity_default = "P2"
+automation = "ai"
+reference = "references/terminology.md"
+
+[[rule]]
+id = "TERM-004"
+axis = "TERM"
+title = "用語集自体の正しさを検証する"
+purpose = "誤った採用語が用語集経由で全体に広がるのを防ぐ。"
+applicability = "用語集と、その適用箇所。"
+criteria = "用語集に準拠しているだけで合格としない。誤りは根拠付きで報告し、確定規約を無断で変更しない。"
+positive_examples = ["用語集の訳語が仕様の用語と食い違うことを根拠付きで報告"]
+negative_examples = ["用語集に合わせて本文を一括置換し、用語集の誤りを黙認"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "hybrid"
+reference = "references/terminology.md"
+
+# ---------------------------------------------------------------- SENT
+[[rule]]
+id = "SENT-001"
+axis = "SENT"
+title = "操作主体と対象を明確にする"
+purpose = "誰が何に対して行う操作かを読者が特定できるようにする。"
+applicability = "操作・状態変化を述べる文。"
+criteria = "CPU、ドライバ、デバイス、VMM 等、必要な主体が特定できる。明確な主体を機械的に繰り返さない。"
+positive_examples = ["ドライバがディスクリプタをリングに書き込む。"]
+negative_examples = ["ディスクリプタが書き込まれる。（主体が文脈からも不明）"]
+exceptions = "主体が直前の文で明確な場合。"
+severity_default = "P2"
+automation = "ai"
+reference = "references/paragraph-review.md"
+
+[[rule]]
+id = "SENT-002"
+axis = "SENT"
+title = "行為に合った動詞を選ぶ"
+purpose = "「見ます」「読みます」の連続による単調さと曖昧さを避ける。"
+applicability = "本文段落。"
+criteria = "実際の行為に応じて「解説する」「照合する」「計測する」等を使う。同義語のランダム置換はしない。"
+positive_examples = ["APIの利用方法を解説し、教材の設計と比較します。"]
+negative_examples = ["APIを見ます。次に実装を読みます。続いて教材を見ます。"]
+exceptions = "読者への語りかけとして意図的に使う場合。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/japanese-editing.md"
+
+[[rule.check]]
+id = "SENT-002/weak-verbs"
+kind = "candidate"
+pattern = "(見|読み|確かめ|眺め)(ます|ていきます|ていきましょう|ましょう)"
+min_count = 2
+message = "「見ます／読みます」等の動詞が同じ段落で繰り返されている。実際の行為を表す動詞か確認する。"
+[[rule.check.test]]
+text = "まずAPIを見ます。次に実装を読みます。"
+expect = 1
+[[rule.check.test]]
+text = "APIの利用方法を解説し、実装と照合します。図を見ます。"
+expect = 0
+
+[[rule]]
+id = "SENT-003"
+axis = "SENT"
+title = "冗長な定型文を削減する"
+purpose = "内容のない前置きや機械的な接続詞の連続を減らす。"
+applicability = "本文段落。"
+criteria = "「ここで重要なのは」「〜ということです」「まず・次に・続いて・最後に」の連続を検討する。内容に役立つ案内や接続詞は残す。"
+positive_examples = ["本章では、APIの利用方法と各APIの役割を解説します。"]
+negative_examples = ["ここで重要なのは、順序が保証されるということです。"]
+exceptions = "手順書の手順番号の代わりとしての接続詞。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/japanese-editing.md"
+
+[[rule.check]]
+id = "SENT-003/boilerplate"
+kind = "candidate"
+pattern = "ここで重要なのは|重要なポイントは|ということです|ということになります|と言えるでしょう|見ていきましょう|みていきましょう"
+message = "定型的な言い回し。削っても意味が変わらないか確認する。"
+[[rule.check.test]]
+text = "ここで重要なのは、順序が保証されるということです。"
+expect = 1
+[[rule.check.test]]
+text = "順序はデバイスが保証する。"
+expect = 0
+
+[[rule.check]]
+id = "SENT-003/conjunction-chain"
+kind = "candidate"
+pattern = "(?:^|[。\\n]\\s*)(まず|次に|続いて|最後に)"
+min_count = 3
+message = "「まず・次に・続いて・最後に」が連続している。手順なら番号付きリスト、説明なら構成の見直しを検討する。"
+[[rule.check.test]]
+text = "まずAを行う。次にBを行う。続いてCを行う。"
+expect = 1
+[[rule.check.test]]
+text = "まずAを行う。そのうえでBの結果を検証する。"
+expect = 0
+
+[[rule]]
+id = "SENT-004"
+axis = "SENT"
+title = "係り受けと指示語"
+purpose = "「これ」「その値」が何を指すか読者が特定できるようにする。"
+applicability = "本文段落、特に段落冒頭の指示語。"
+criteria = "指示語の指す対象が一意に定まる。受動態や名詞化そのものは禁止しない。"
+positive_examples = ["このフラグ（VIRTQ_DESC_F_NEXT）は次のディスクリプタの有無を示す。"]
+negative_examples = ["（前段落に複数の候補がある状態で）これは無効になる。"]
+exceptions = "直前の文の主題を受ける明確な指示語。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/paragraph-review.md"
+
+[[rule.check]]
+id = "SENT-004/demonstrative-start"
+kind = "candidate"
+pattern = "\\A\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)?(これ|それ)(?=は|が|を|に|で|ら|まで)"
+message = "段落が指示語で始まっている。前段落を読まずに対象を特定できるか確認する。"
+[[rule.check.test]]
+text = "これは無効になる。"
+expect = 1
+[[rule.check.test]]
+text = "ドライバはこれを無効にする。"
+expect = 0
+
+# ---------------------------------------------------------------- PARA
+[[rule]]
+id = "PARA-001"
+axis = "PARA"
+title = "段落の主題を明確にする"
+purpose = "段落が読者に何を理解させるかを特定し、根拠・例・結論の関係を整える。"
+applicability = "本文段落。"
+criteria = "定義・比較・手順・因果・制約など段落の役割に応じた構成になっている。"
+positive_examples = ["主題文→根拠→例→帰結の順で構成された段落"]
+negative_examples = ["複数の主題が混在し、結論がどれか分からない段落"]
+exceptions = "導入の短い段落。"
+severity_default = "P3"
+automation = "ai"
+reference = "references/paragraph-review.md"
+
+[[rule]]
+id = "PARA-002"
+axis = "PARA"
+title = "論理関係を検査する"
+purpose = "時系列・相関・因果・必要条件・十分条件・設計上の選択の取り違えを防ぐ。"
+applicability = "接続詞や因果表現を含む段落。"
+criteria = "「したがって」の前後が実際に導出できる。因果の向きが正しい。"
+positive_examples = ["キャッシュが非コヒーレントなため、ドライバはDMA前にキャッシュをフラッシュする必要がある。"]
+negative_examples = ["DMAを使うのでキャッシュは非コヒーレントになる。（因果の逆転）"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "ai"
+reference = "references/paragraph-review.md"
+
+[[rule]]
+id = "PARA-003"
+axis = "PARA"
+title = "未導入の概念に依存しない"
+purpose = "読者がまだ知らない概念を前提にした説明を防ぐ。"
+applicability = "概念を初めて使う段落。"
+criteria = "初出時に最低限の説明か参照がある。後の章の概念を先取りする場合は参照を置く。"
+positive_examples = ["virtqueue（第4章で詳述）は…"]
+negative_examples = ["第2章で第5章の概念を説明なしに使う"]
+exceptions = "読者の前提知識として明示された概念。"
+severity_default = "P2"
+automation = "ai"
+reference = "references/paragraph-review.md"
+
+[[rule]]
+id = "PARA-004"
+axis = "PARA"
+title = "重複と要約を区別する"
+purpose = "新しい情報のない反復を減らしつつ、役割のある要約は残す。"
+applicability = "本文段落・節。"
+criteria = "反復に役割（章末要約、前提の再提示、別観点）がある。"
+positive_examples = ["章末で要点を3行で再提示"]
+negative_examples = ["同じ説明を同じ観点で2回書く"]
+exceptions = "なし。"
+severity_default = "P4"
+automation = "ai"
+reference = "references/paragraph-review.md"
+
+# ---------------------------------------------------------------- STRUCT
+[[rule]]
+id = "STRUCT-001"
+axis = "STRUCT"
+title = "目次で技術体系を把握できる見出し"
+purpose = "見出しだけで内容を検索・把握できるようにする。"
+applicability = "見出し。"
+criteria = "概念名を含み、検索時の手掛かりになる。教育目的の問いかけは許容する。"
+positive_examples = ["volatile・メモリバリア・atomic の役割"]
+negative_examples = ["3つの別々の道具", "いろいろな話"]
+exceptions = "章内の問いかけに明確な教育的目的がある場合。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/structure-and-headings.md"
+
+[[rule.check]]
+id = "STRUCT-001/vague-heading"
+kind = "candidate"
+pattern = "\\d+つの|[一二三四五六七八九十]つの|あれこれ|いろいろ|色々|について$|その他の話"
+block_kinds = ["heading"]
+message = "見出しが概念名を含まない可能性がある。目次だけで内容が分かるか確認する。"
+[[rule.check.test]]
+text = "## 3つの別々の道具"
+expect = 1
+[[rule.check.test]]
+text = "## volatile・メモリバリア・atomic の役割"
+expect = 0
+
+[[rule]]
+id = "STRUCT-002"
+axis = "STRUCT"
+title = "見出しと内容を照合する"
+purpose = "見出しが約束する内容と本文の不一致を防ぐ。"
+applicability = "見出しとその節。"
+criteria = "「設計意図」という見出しに実装手順しかない等の不一致がない。仕様策定者の意図を推測で補わない。"
+positive_examples = ["見出し「初期化手順」に初期化手順が書かれている"]
+negative_examples = ["見出し「設計意図」で実装手順のみ"]
+exceptions = "なし。"
+severity_default = "P3"
+automation = "ai"
+reference = "references/structure-and-headings.md"
+
+[[rule]]
+id = "STRUCT-003"
+axis = "STRUCT"
+title = "階層・粒度・順序"
+purpose = "見出しの階層と抽象度を揃え、定義から具体例への流れを保つ。"
+applicability = "見出し、SUMMARY.md、相互参照。"
+criteria = "見出しレベルが飛ばない。同階層の抽象度が揃う。見出し変更後にアンカー・SUMMARY・リンクが壊れていない。"
+positive_examples = ["H2 の下に H3"]
+negative_examples = ["H1 の直後に H3", "空の見出し"]
+exceptions = "mdBook の SUMMARY.md の書式。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/structure-and-headings.md"
+
+[[rule.check]]
+id = "STRUCT-003/level-skip"
+type = "builtin"
+kind = "violation"
+message = "見出しレベルの飛び（builtin）。"
+
+[[rule]]
+id = "STRUCT-004"
+axis = "STRUCT"
+title = "見出しの文体"
+purpose = "目次を読んだだけで節の内容が分かり、文書として自然に見えるようにする。"
+applicability = "見出し。チュートリアルの章題など、問いかけに教育上の目的がある場合は例外。"
+criteria = "見出しは節の内容を表す名詞句で書く。疑問形、口語（〜のやり方、〜しよう）、文の形（〜では、〜する）、読者への呼びかけ（〜する人へ）にしない。ほかの文書の見出しをそのまま写さない。"
+positive_examples = ["## 概要", "## インストール", "## 制限事項"]
+negative_examples = ["## これは何？", "## このスキルのやり方", "## 開発する人へ", "### textlint を使っているプロジェクトでは"]
+exceptions = "チュートリアルの問いかけ見出し、FAQ の質問、引用した書名、ADR の判断を表す題（例: 「ADR-008 日本語の推敲は既存の仕組みに任せる」）。理由を notes に書く。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/structure-and-headings.md"
+
+[[rule.check]]
+id = "STRUCT-004/heading-register"
+kind = "candidate"
+pattern = "[？?][ \\t]*$|やり方|しよう|しましょう|してみ(よう|る)|(する|の)人へ|(では|には|として|ための|とき|こと)[ \\t]*$|[ぁ-ん一-龯][うくすつむるぐぶ][ \\t]*$"
+block_kinds = ["heading"]
+message = "見出しが疑問形・口語・文の形になっている可能性がある。節の内容を表す名詞句（例: 概要、設定、制限事項）にできるか確認する。"
+[[rule.check.test]]
+text = "## これは何？"
+expect = 1
+[[rule.check.test]]
+text = "## このスキルのやり方"
+expect = 1
+[[rule.check.test]]
+text = "### textlint を使っているプロジェクトでは"
+expect = 1
+[[rule.check.test]]
+text = "## 開発する人へ"
+expect = 1
+[[rule.check.test]]
+text = "## うまくいかないとき"
+expect = 1
+[[rule.check.test]]
+text = "## プロジェクトに合わせる"
+expect = 1
+[[rule.check.test]]
+text = "## ほかのスキルに使う"
+expect = 1
+[[rule.check.test]]
+text = "## まとめ"
+expect = 0
+[[rule.check.test]]
+text = "## textlint との連携"
+expect = 0
+[[rule.check.test]]
+text = "## 制限事項"
+expect = 0
+
+[[rule]]
+id = "STRUCT-005"
+axis = "STRUCT"
+title = "リンク・アンカーの存在"
+purpose = "相互参照が壊れて読者が辿れなくなるのを防ぐ。"
+applicability = "相対リンク、アンカー、画像参照、参照定義。外部URLはオフラインでは検査しない。"
+criteria = "リンク先ファイルとアンカーが存在する（mdBook の .html → .md 対応を含む）。"
+positive_examples = ["[概要](intro.md#目的)"]
+negative_examples = ["[概要](intro.md#存在しないアンカー)"]
+exceptions = "生成物へのリンク（理由を例外として記録）。"
+severity_default = "P2"
+automation = "exact"
+reference = "references/structure-and-headings.md"
+
+[[rule.check]]
+id = "STRUCT-005/broken-link"
+type = "builtin"
+kind = "violation"
+message = "リンク切れ（builtin）。"
+
+[[rule]]
+id = "STRUCT-006"
+axis = "STRUCT"
+title = "空のリンクラベル"
+purpose = "読み上げや検索で意味のないリンクを防ぐ。"
+applicability = "リンク。"
+criteria = "リンクのラベルが空でない。"
+positive_examples = ["[仕様書](spec.md)"]
+negative_examples = ["[](spec.md)"]
+exceptions = "なし。"
+severity_default = "P3"
+automation = "exact"
+reference = "references/structure-and-headings.md"
+
+[[rule.check]]
+id = "STRUCT-006/empty-link-label"
+type = "builtin"
+kind = "violation"
+message = "空のリンクラベル（builtin）。"
+
+[[rule]]
+id = "STRUCT-007"
+axis = "STRUCT"
+title = "mdBook include の参照先"
+purpose = "取り込み元のコード・文書が失われて本文と不整合になるのを防ぐ。"
+applicability = "{{#include}} 等の mdBook 指示。"
+criteria = "参照先がルート内に存在する。展開結果と元ファイルを二重計上しない。"
+positive_examples = ["{{#include ../src/main.rs:10:20}}（ファイルが存在）"]
+negative_examples = ["{{#include ../src/removed.rs}}"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "exact"
+reference = "references/structure-and-headings.md"
+
+[[rule.check]]
+id = "STRUCT-007/include-missing"
+type = "builtin"
+kind = "violation"
+message = "include 先が存在しない（builtin）。"
+
+# ---------------------------------------------------------------- TECH
+[[rule]]
+id = "TECH-001"
+axis = "TECH"
+title = "強い主張の保証主体と条件を特定する"
+purpose = "「必ず」「安全」「保証」などの主張が成立条件を欠いて誤保証になるのを防ぐ。"
+applicability = "強い表現を含む文。候補抽出は機械、判定は文脈と根拠による。"
+criteria = "保証主体（誰が保証するか）、範囲、前提、例外が特定され、確認できた条件だけが書かれている。前提を推測で追加しない。"
+positive_examples = ["単一CPU構成で、対象の割り込みハンドラとの競合に限れば、割り込み禁止で排他できる。"]
+negative_examples = ["割り込みを禁止しているため競合は発生しない。"]
+exceptions = "仕様の規範的要求をそのまま引用する場合（出典を示す）。"
+severity_default = "P1"
+automation = "hybrid"
+reference = "references/technical-accuracy.md"
+
+[[rule.check]]
+id = "TECH-001/strong-claim"
+kind = "candidate"
+severity = "P2"
+pattern = "必ず|絶対に|常に|決して|保証(?:する|される|され|します|できる)|安全(?:に|で|だ|です|である)|不要(?:だ|です|である|に|と)|あり得ない|ありえない|起こらない|発生しない|ゼロコピー|完全に"
+block_kinds = ["paragraph", "table", "footnote_def"]
+message = "強い主張。保証主体・範囲・前提・例外を文脈と根拠で確認する（候補であり誤りの確定ではない）。"
+[[rule.check.test]]
+text = "割り込みを禁止しているため競合は発生しない。"
+expect = 1
+[[rule.check.test]]
+text = "単一CPUで対象ハンドラとの競合に限れば、割り込み禁止で排他できる。"
+expect = 0
+[[rule.check.test]]
+text = "`always_inline` 属性と `is_safe()` を使う。"
+expect = 0
+
+[[rule]]
+id = "TECH-002"
+axis = "TECH"
+title = "仕様・実装・観測・推測を区別する"
+purpose = "特定実装や観測結果を一般仕様の保証として書くことを防ぐ。"
+applicability = "仕様、実装、測定、設計意図に言及する文。"
+criteria = "規範的要求（MUST/SHOULD/MAY）、特定実装の振る舞い、測定結果、推測が区別されて書かれている。"
+positive_examples = ["QEMU 8.2 の virtio-blk 実装では、手元の計測で完了順序が発行順と一致した（仕様上の保証ではない）。"]
+negative_examples = ["virtio では完了順序が発行順と一致する。（観測を一般化）"]
+exceptions = "なし。"
+severity_default = "P1"
+automation = "hybrid"
+reference = "references/technical-accuracy.md"
+
+[[rule.check]]
+id = "TECH-002/normative"
+kind = "candidate"
+severity = "P2"
+pattern = "\\bMUST(?: NOT)?\\b|\\bSHOULD(?: NOT)?\\b|\\bSHALL(?: NOT)?\\b|\\bMAY\\b|しなければならない|してはならない|しなくてもよい|してもよい"
+block_kinds = ["paragraph", "table", "footnote_def"]
+message = "規範的表現。仕様の要求か、実装の振る舞いか、著者の推奨かを区別し、仕様なら出典を確認する。"
+[[rule.check.test]]
+text = "The driver MUST NOT access the ring."
+expect = 1
+[[rule.check.test]]
+text = "ドライバはリングにアクセスする。May 2024 に公開。"
+expect = 0
+
+[[rule]]
+id = "TECH-003"
+axis = "TECH"
+title = "境界条件を確認する"
+purpose = "並行性、ライフタイム、所有権、アドレス空間、単位、順序、エラー時の動作などの境界の欠落を防ぐ。"
+applicability = "主張に関係する境界がある文。関係のない項目を機械的に要求しない。"
+criteria = "主張に関係する境界（どの CPU／どのアドレス空間／どの時点まで）が明示されている。"
+positive_examples = ["バッファの所有権は、デバイスが used リングに返すまでデバイス側にある。"]
+negative_examples = ["バッファはドライバが自由に再利用できる。（返却前を含むか不明）"]
+exceptions = "なし。"
+severity_default = "P1"
+automation = "ai"
+reference = "references/technical-accuracy.md"
+
+[[rule]]
+id = "TECH-004"
+axis = "TECH"
+title = "コードと説明を対象版で照合する"
+purpose = "説明と実際のコード（呼出順序・条件分岐・返値・設定）の不一致を防ぐ。"
+applicability = "コード、include、関数名に言及する説明。"
+criteria = "対象版のコードで照合する。過去ステップを最新版で検証したことにしない。ソース不在なら確認不能とする。"
+positive_examples = ["commit abc123 の src/virtio.rs:40-58 で確認"]
+negative_examples = ["関数名が一致するので説明も正しいとみなす"]
+exceptions = "疑似コードと明示されたもの。"
+severity_default = "P1"
+automation = "ai"
+reference = "references/technical-accuracy.md"
+
+[[rule]]
+id = "TECH-005"
+axis = "TECH"
+title = "事実と解釈を区別する"
+purpose = "設計の歴史的動機や意図を捏造しない。"
+applicability = "「〜のために採用された」「設計者は〜と考えた」等の文。"
+criteria = "一次資料で裏付けるか、「〜という設計上の利点がある」と分析の範囲に限定する。"
+positive_examples = ["この方式には、ロックなしで生産者と消費者を分離できるという利点がある。"]
+negative_examples = ["この方式はロックを避けるために採用された。（資料なし）"]
+exceptions = "出典付きの引用。"
+severity_default = "P2"
+automation = "hybrid"
+reference = "references/technical-accuracy.md"
+
+[[rule.check]]
+id = "TECH-005/motive"
+kind = "candidate"
+severity = "P2"
+pattern = "ために(?:採用|導入|設計)され|(?:採用|導入)され(?:た|ている)(?:理由|背景)|設計者は.{0,20}(?:考え|意図|狙)|意図して(?:いる|いた)|狙いは"
+message = "設計の動機・意図に関する主張。一次資料があるか、分析として範囲を限定しているか確認する。"
+[[rule.check.test]]
+text = "この方式はロックを避けるために採用された。"
+expect = 1
+[[rule.check.test]]
+text = "この方式にはロックを避けられるという利点がある。"
+expect = 0
+
+[[rule]]
+id = "TECH-006"
+axis = "TECH"
+title = "数値・式・例を検証する"
+purpose = "単位、基数、範囲、アライメント、計算結果の誤りを防ぐ。"
+applicability = "数値、式、表の値、コード例。"
+criteria = "再現可能な計算はスクリプト等で検証する。実行可能なコード例と疑似コードを区別する。"
+positive_examples = ["4 KiB = 4096 バイト（0x1000）"]
+negative_examples = ["4 KB = 4096 バイト = 0x10000"]
+exceptions = "なし。"
+severity_default = "P1"
+automation = "ai"
+reference = "references/technical-accuracy.md"
+
+[[rule]]
+id = "TECH-007"
+axis = "TECH"
+title = "著者の経験を捏造しない"
+purpose = "AI の推測を著者本人の経験・所感として書くことを防ぐ。"
+applicability = "一人称や経験・感想を述べる文。"
+criteria = "著者の経験として書かれた内容は著者の確認を要する事項として区別されている。"
+positive_examples = ["（著者確認済みのメモに基づく）筆者の環境では再現した。"]
+negative_examples = ["私はこの実装で多くのことに気づいた。（AI が作文）"]
+exceptions = "著者本人が書いた、または確認した記述。"
+severity_default = "P2"
+automation = "hybrid"
+reference = "references/technical-accuracy.md"
+
+[[rule.check]]
+id = "TECH-007/author-experience"
+kind = "candidate"
+severity = "P2"
+pattern = "私は|私が|筆者は|筆者が|僕は|実際に(?:試|やっ)して(?:み|い)|気づいた|驚いた|感じた|苦労した|ハマった"
+message = "著者の経験・所感に見える記述。著者本人の経験か、確認が必要な事項かを区別する。"
+[[rule.check.test]]
+text = "私はこの実装で多くのことに気づいた。"
+expect = 1
+[[rule.check.test]]
+text = "ドライバは割り込みを受け取ると完了を通知する。"
+expect = 0
+
+# ---------------------------------------------------------------- EVID
+[[rule]]
+id = "EVID-001"
+axis = "EVID"
+title = "主張に適切な根拠を用意する"
+purpose = "主張の種類（仕様・実装・実験・設計議論）に応じた根拠を選ぶ。"
+applicability = "検証が必要な主張。すべての一般的な説明に引用を要求しない。"
+criteria = "仕様には仕様書、実装にはソース、性能には測定ログ等、主張に合う根拠がある。"
+positive_examples = ["VirtIO 1.2 §2.7.13 に基づく"]
+negative_examples = ["一般にそう言われている。"]
+exceptions = "分野の常識として読者が検証できる説明。"
+severity_default = "P2"
+automation = "hybrid"
+reference = "references/evidence.md"
+
+[[rule.check]]
+id = "EVID-001/hedge"
+kind = "candidate"
+pattern = "一般に|一般的に|と言われ|とされ(?:る|て)|広く知られ|よく知られ|周知の"
+block_kinds = ["paragraph", "table", "footnote_def"]
+message = "出典の示されていない一般化。根拠が必要な主張か確認する。"
+[[rule.check.test]]
+text = "一般にこの方式が高速だと言われている。"
+expect = 1
+[[rule.check.test]]
+text = "VirtIO 1.2 の 2.7 節は used リングの更新順序を規定する。"
+expect = 0
+
+[[rule]]
+id = "EVID-002"
+axis = "EVID"
+title = "根拠の位置と版を固定する"
+purpose = "第三者が同じ資料の同じ箇所を再確認できるようにする。"
+applicability = "根拠台帳。"
+criteria = "文書名、版、節・ページ、コミットID、ファイルと行、確認日を必要に応じて記録し、読んだ箇所が主張を支持する。"
+positive_examples = ["linux v6.8 drivers/virtio/virtio_ring.c:2310-2340（2026-12-06 確認）"]
+negative_examples = ["https://example.com のみ"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "ai"
+reference = "references/evidence.md"
+
+[[rule]]
+id = "EVID-003"
+axis = "EVID"
+title = "証拠の不在を隠さない"
+purpose = "未入手・未検証を verified と区別する。"
+applicability = "すべての主張。"
+criteria = "アクセス不可・実機未検証・コード未入手は unverified。検索結果の断片で仕様全体を確認済みにしない。"
+positive_examples = ["コード未入手のため unverified"]
+negative_examples = ["検索結果の要約だけで verified"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "ai"
+reference = "references/evidence.md"
+
+[[rule]]
+id = "EVID-004"
+axis = "EVID"
+title = "再検証できる説明を残す"
+purpose = "根拠から結論を導く論理を記録し、反証や適用範囲の違いを併記する。"
+applicability = "根拠台帳・指摘。"
+criteria = "引用・要約だけでなく導出が記録されている。引用の利用条件を尊重する。"
+positive_examples = ["§2.7.13 は used リングの書き込み順を規定 → 完了順序は保証しない、と導出"]
+negative_examples = ["根拠: 仕様書（導出なし）"]
+exceptions = "なし。"
+severity_default = "P3"
+automation = "ai"
+reference = "references/evidence.md"
+
+# ---------------------------------------------------------------- FIG
+[[rule]]
+id = "FIG-001"
+axis = "FIG"
+title = "図のノード・境界・矢印の意味"
+purpose = "データ転送・呼出・所有・参照・時間順序の取り違えを防ぐ。"
+applicability = "図（Mermaid、画像）。"
+criteria = "矢印の方向・凡例・アドレス空間が本文と一致する。"
+positive_examples = ["凡例付きで、実線=データ転送、破線=通知"]
+negative_examples = ["本文では device→driver の通知なのに図は逆向き"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "ai"
+reference = "references/diagrams-and-tables.md"
+
+[[rule]]
+id = "FIG-002"
+axis = "FIG"
+title = "抽象化の粒度を揃える"
+purpose = "異なるレベルの要素を同列に並べて関係を誤解させない。"
+applicability = "図・表。"
+criteria = "プロセス、メモリ領域、API、物理デバイスなどを並べる場合は関係と境界が明示されている。"
+positive_examples = ["ゲスト／ホストの境界を枠で示す"]
+negative_examples = ["API名と物理デバイスが境界なしに同列"]
+exceptions = "なし。"
+severity_default = "P3"
+automation = "ai"
+reference = "references/diagrams-and-tables.md"
+
+[[rule]]
+id = "FIG-003"
+axis = "FIG"
+title = "レンダリング結果を確認する"
+purpose = "構文上正しい図でもラベル欠落・重なりで読めない状態を見逃さない。"
+applicability = "Mermaid、SVG、画像。"
+criteria = "レンダリングして確認する。できない場合は視覚検査未実施と記録する。画像を見ずに検査済みとしない。"
+positive_examples = ["mmdc でレンダリングし PNG を確認（notes に記録）"]
+negative_examples = ["構文検査だけで FIG=pass"]
+exceptions = "なし。"
+severity_default = "P3"
+automation = "ai"
+reference = "references/diagrams-and-tables.md"
+
+[[rule]]
+id = "FIG-004"
+axis = "FIG"
+title = "表の列の意味と比較条件"
+purpose = "単位・空欄・比較版・測定条件の不明確さによる誤読を防ぐ。"
+applicability = "表。"
+criteria = "列数が揃い、単位、空欄と未対応の区別、比較条件が明確。表・キャプション・本文が一致する。"
+positive_examples = ["| 版 | レイテンシ (µs) | 測定条件 |"]
+negative_examples = ["列数がヘッダと異なる行", "単位のない数値列"]
+exceptions = "なし。"
+severity_default = "P3"
+automation = "hybrid"
+reference = "references/diagrams-and-tables.md"
+
+[[rule.check]]
+id = "FIG-004/table-columns"
+type = "builtin"
+kind = "violation"
+message = "表の列数の不一致（builtin）。"
+
+[[rule]]
+id = "FIG-005"
+axis = "FIG"
+title = "コードと引用の保護"
+purpose = "通常の日本語校正がコード・URL・原文引用を書き換えるのを防ぐ。"
+applicability = "コードフェンス、インラインコード、URL、引用。"
+criteria = "通常の置換を適用しない。コード例・コメント・文字列の校正は別の意図的な編集として扱い、必要なテストを要求する。"
+positive_examples = ["`記述子` を含む識別子は変更しない"]
+negative_examples = ["コード中の文字列を表記規約で置換"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "exact"
+reference = "references/diagrams-and-tables.md"
+
+[[rule]]
+id = "FIG-006"
+axis = "FIG"
+title = "画像の代替テキスト"
+purpose = "画像が表示されない環境でも内容の手掛かりを残す。"
+applicability = "画像。"
+criteria = "代替テキストがあり、図の役割を示す。"
+positive_examples = ["![virtqueue の構成図](vq.svg)"]
+negative_examples = ["![](vq.svg)"]
+exceptions = "装飾目的の画像。"
+severity_default = "P4"
+automation = "candidate"
+reference = "references/diagrams-and-tables.md"
+
+[[rule.check]]
+id = "FIG-006/image-alt"
+type = "builtin"
+kind = "candidate"
+message = "代替テキストのない画像（builtin）。"
+
+# ---------------------------------------------------------------- COMPLETE
+[[rule]]
+id = "COMPLETE-001"
+axis = "COMPLETE"
+title = "文書種別に必要な情報"
+purpose = "文書の目的・種別に必要な情報の欠落を見つける。"
+applicability = "文書単位（document / corpus）。プロファイルの確認項目を使う。"
+criteria = "プロファイルの各項目が記載済みか、理由付きで not_applicable。不明な仕様を AI が埋めて完全性を装わない。"
+positive_examples = ["設計書に異常処理の節がある"]
+negative_examples = ["設計書に異常系の定義がない"]
+exceptions = "文書の目的上不要な項目（理由を記録）。"
+severity_default = "P2"
+automation = "ai"
+reference = "references/document-profiles.md"
+
+# ---------------------------------------------------------------- REV
+[[rule]]
+id = "REV-001"
+axis = "REV"
+title = "校正による意味の変化"
+purpose = "主張・主体・条件・例外・規範性・数値・識別子・不確実性が校正で失われるのを防ぐ。"
+applicability = "修正前後で変化したブロック。"
+criteria = "文章校正による無断の事実変更がない。意図的な技術訂正は根拠と承認がある。"
+positive_examples = ["「対象環境ではAの場合にBが可能」→「対象環境では、Aの場合にBを実行できる」"]
+negative_examples = ["「対象環境ではAの場合にBが可能である」→「Bができる」", "MAY → 必ず"]
+exceptions = "根拠付きの意図的な訂正（承認を記録）。"
+severity_default = "P1"
+automation = "hybrid"
+reference = "references/revision-verification.md"
+
+[[rule]]
+id = "REV-002"
+axis = "REV"
+title = "コード・図の変更"
+purpose = "コードや図の変更を文章校正として扱わない。"
+applicability = "修正前後で変化したコード・図・式。"
+criteria = "意図的な編集として記録し、必要なテストやレンダリング確認を要求する。"
+positive_examples = ["コード例の修正にテスト結果を添える"]
+negative_examples = ["表記統一のついでにコード中の文字列を変更"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "hybrid"
+reference = "references/revision-verification.md"
+
+[[rule]]
+id = "REV-003"
+axis = "REV"
+title = "影響範囲の再検査"
+purpose = "定義・用語集・図・参照先の変更で他の本文の意味が変わるのを見逃さない。"
+applicability = "変更された定義・用語・見出しを参照する箇所。"
+criteria = "影響する周辺段落・他章を再レビューし、未確認なら明示する。"
+positive_examples = ["見出し変更後にアンカーと参照元を再検査"]
+negative_examples = ["用語集の変更後に本文を確認しない"]
+exceptions = "なし。"
+severity_default = "P2"
+automation = "hybrid"
+reference = "references/revision-verification.md"

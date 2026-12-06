@@ -1,0 +1,40 @@
+{
+  "status": "fail",
+  "snapshot_id": "S-6e6e5c4adf667c56",
+  "evaluated_at": "2026-12-06T11:11:35+00:00",
+  "scope": {
+    "mode": "full",
+    "paths": [],
+    "base": null
+  },
+  "fail_reasons": [
+    "未解決の P1 指摘 F-B002-03 (TECH-001, status=open)",
+    "未解決の P2 指摘 F-B002-06 (TECH-003, status=open)",
+    "未解決の P2 指摘 F-B002-07 (PARA-001, status=open)",
+    "未解決の P2 指摘 F-B002-09 (STRUCT-005, status=open)",
+    "未解決の P2 指摘 F-B003-02 (FIG-001, status=open)",
+    "未解決の P2 指摘 F-B006-01 (COMPLETE-001, status=open)",
+    "反証された主張 C-B003-02 が修正・受容されていない"
+  ],
+  "incomplete_reasons": [
+    "高リスクの主張 C-B002-01 が未検証"
+  ],
+  "exceptions": [],
+  "notes": [
+    "一部の観点が blocked のまま reviewed とされたブロック: 3 件",
+    "修正差分の検証記録なし（修正を伴わないレビューなら問題ない）",
+    "図・画像 1 件: レンダリング結果の視認確認の有無を FIG 観点の notes で確認すること（構文検査は視認確認ではない）",
+    "未実施の任意検査: textlint アダプタ、文書ビルド（mdbook build 等）はこのツールでは実行していない"
+  ],
+  "coverage": {
+    "applicable": 24,
+    "reviewed": 24,
+    "pending": 0,
+    "blocked": 0,
+    "stale": 0,
+    "not_applicable": 0,
+    "inspection_rate": 1.0,
+    "unconfirmed_rate": 0.0
+  },
+  "disclaimer": "定義された証拠と手続きに基づく判定であり、文書品質の絶対的な保証ではない。"
+}

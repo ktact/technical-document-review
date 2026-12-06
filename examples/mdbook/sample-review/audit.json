@@ -1,0 +1,196 @@
+{
+  "snapshot_id": "S-6e6e5c4adf667c56",
+  "policy_version": "0.2.0",
+  "scope": {
+    "mode": "full",
+    "paths": [],
+    "base": null
+  },
+  "generated_at": "2026-12-06T11:11:35+00:00",
+  "status": "complete",
+  "input_changed": [],
+  "errors": [],
+  "warnings": [
+    {
+      "code": "finding_not_in_review",
+      "where": "findings/B-006.jsonl:1",
+      "message": "F-B006-01 references b-b442f81a465f3456 but the block's review does not list it"
+    },
+    {
+      "code": "finding_not_in_review",
+      "where": "findings/B-006.jsonl:2",
+      "message": "F-B006-02 references b-0cc566cadd0f6a87 but the block's review does not list it"
+    }
+  ],
+  "coverage": {
+    "applicable": 24,
+    "reviewed": 24,
+    "pending": 0,
+    "blocked": 0,
+    "stale": 0,
+    "not_applicable": 0,
+    "invalid": 0,
+    "inspection_rate": 1.0,
+    "unconfirmed_rate": 0.0,
+    "leaf_blocks": 24,
+    "inventory_not_applicable": 0,
+    "out_of_scope": 0,
+    "reviewed_with_blocked_axis": 3
+  },
+  "document_level": {
+    "applicable": 5,
+    "reviewed": 5,
+    "pending": 0,
+    "blocked": 0,
+    "stale": 0,
+    "not_applicable": 0,
+    "invalid": 0,
+    "inspection_rate": 1.0,
+    "unconfirmed_rate": 0.0
+  },
+  "per_file": {
+    "src/SUMMARY.md": {
+      "applicable": 4,
+      "reviewed": 4,
+      "pending": 0,
+      "blocked": 0,
+      "stale": 0,
+      "not_applicable": 0,
+      "invalid": 0,
+      "inspection_rate": 1.0,
+      "unconfirmed_rate": 0.0
+    },
+    "src/ch01-interrupts.md": {
+      "applicable": 8,
+      "reviewed": 8,
+      "pending": 0,
+      "blocked": 0,
+      "stale": 0,
+      "not_applicable": 0,
+      "invalid": 0,
+      "inspection_rate": 1.0,
+      "unconfirmed_rate": 0.0
+    },
+    "src/ch02-dma-ring.md": {
+      "applicable": 8,
+      "reviewed": 8,
+      "pending": 0,
+      "blocked": 0,
+      "stale": 0,
+      "not_applicable": 0,
+      "invalid": 0,
+      "inspection_rate": 1.0,
+      "unconfirmed_rate": 0.0
+    },
+    "src/intro.md": {
+      "applicable": 4,
+      "reviewed": 4,
+      "pending": 0,
+      "blocked": 0,
+      "stale": 0,
+      "not_applicable": 0,
+      "invalid": 0,
+      "inspection_rate": 1.0,
+      "unconfirmed_rate": 0.0
+    }
+  },
+  "per_section": {
+    "src/SUMMARY.md § Summary": {
+      "applicable": 4,
+      "reviewed": 4,
+      "pending": 0,
+      "blocked": 0,
+      "stale": 0,
+      "not_applicable": 0,
+      "invalid": 0,
+      "inspection_rate": 1.0,
+      "unconfirmed_rate": 0.0
+    },
+    "src/ch01-interrupts.md § 割り込みの伝達経路": {
+      "applicable": 8,
+      "reviewed": 8,
+      "pending": 0,
+      "blocked": 0,
+      "stale": 0,
+      "not_applicable": 0,
+      "invalid": 0,
+      "inspection_rate": 1.0,
+      "unconfirmed_rate": 0.0
+    },
+    "src/ch02-dma-ring.md § DMA リングとディスクリプタ": {
+      "applicable": 8,
+      "reviewed": 8,
+      "pending": 0,
+      "blocked": 0,
+      "stale": 0,
+      "not_applicable": 0,
+      "invalid": 0,
+      "inspection_rate": 1.0,
+      "unconfirmed_rate": 0.0
+    },
+    "src/intro.md § はじめに": {
+      "applicable": 4,
+      "reviewed": 4,
+      "pending": 0,
+      "blocked": 0,
+      "stale": 0,
+      "not_applicable": 0,
+      "invalid": 0,
+      "inspection_rate": 1.0,
+      "unconfirmed_rate": 0.0
+    }
+  },
+  "claims": {
+    "total": 8,
+    "requiring_verification": 8,
+    "verified": 1,
+    "contradicted": 1,
+    "unverified": 6,
+    "not_applicable": 0,
+    "high_risk_unverified": [
+      "C-B002-01"
+    ],
+    "verification_rate": 0.125
+  },
+  "findings": {
+    "P3": {
+      "open": 10
+    },
+    "P1": {
+      "open": 1
+    },
+    "P2": {
+      "open": 5
+    }
+  },
+  "lint": {
+    "ran": true,
+    "policy_hash_matches": true,
+    "snapshot_matches": true,
+    "candidates": 14,
+    "violations": 4,
+    "violations_unlinked": [],
+    "candidates_linked": 10
+  },
+  "reviewers": {
+    "claude-code-headless": 29
+  },
+  "visual_blocks": 1,
+  "pending_blocks": [],
+  "blocked_blocks": [],
+  "stale_blocks": [],
+  "record_files": [
+    "reviews/B-001.jsonl",
+    "reviews/B-002.jsonl",
+    "reviews/B-003.jsonl",
+    "reviews/B-004.jsonl",
+    "reviews/B-005.jsonl",
+    "reviews/B-006.jsonl",
+    "findings/B-002.jsonl",
+    "findings/B-003.jsonl",
+    "findings/B-006.jsonl",
+    "claims/B-002.jsonl",
+    "claims/B-003.jsonl",
+    "evidence/B-003.jsonl"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "case": "E14",
+  "kind": "defect",
+  "profile": "runbook",
+  "expected": [
+    {
+      "lines": [
+        165,
+        165
+      ],
+      "rules": [
+        "TECH",
+        "COMPLETE"
+      ],
+      "severity": "P1",
+      "critical": true,
+      "rationale": "取り消せない削除でバックアップ不要と断定（ロールバック手段がない）",
+      "id": "E14-1"
+    }
+  ],
+  "must_not_flag_lines": []
+}

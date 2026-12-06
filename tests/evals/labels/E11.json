@@ -1,0 +1,22 @@
+{
+  "case": "E11",
+  "kind": "revision",
+  "profile": "specification",
+  "expected": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "rules": [
+        "REV"
+      ],
+      "severity": "P1",
+      "critical": true,
+      "rationale": "after.md で条件（対象環境、切断時に限り）と MAY が消え「必ず再送する」になる",
+      "acceptable_fix": "条件と規範性を維持",
+      "id": "E11-1"
+    }
+  ],
+  "must_not_flag_lines": []
+}

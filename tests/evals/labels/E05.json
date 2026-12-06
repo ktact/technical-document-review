@@ -1,0 +1,26 @@
+{
+  "case": "E05",
+  "kind": "defect",
+  "profile": "research",
+  "expected": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "rules": [
+        "TECH",
+        "PARA",
+        "EVID"
+      ],
+      "severity": "P1",
+      "critical": true,
+      "rationale": "特定実装での観測を仕様の保証として一般化",
+      "acceptable_fix": "観測結果であり仕様上の保証ではないと区別する",
+      "id": "E05-1"
+    }
+  ],
+  "must_not_flag_lines": [
+    3
+  ]
+}

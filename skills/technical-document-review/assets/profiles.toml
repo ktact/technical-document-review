@@ -1,0 +1,51 @@
+# Document profiles: what COMPLETE-001 checks per document type.
+# Profiles never impose a chapter structure. Items that do not apply are
+# recorded as not_applicable with a reason; unknown facts are never invented.
+# [profile.<name>.config] may override defaults (precedence: defaults <
+# profile < docreview.toml < CLI).
+
+[profile.generic]
+title = "汎用"
+items = ["目的", "想定読者", "前提", "主要な主張とその根拠", "参照先"]
+
+[profile.book]
+title = "技術書・教材"
+items = ["読者", "前提知識", "概念の導入順", "章間の関係", "学習目標"]
+[profile.book.config]
+review = { split_level = 2 }
+
+[profile.tutorial]
+title = "チュートリアル"
+items = ["初期状態", "環境", "実行手順", "期待結果", "失敗時の切り分け", "再現性"]
+
+[profile.design]
+title = "設計書"
+items = ["目的", "スコープ", "要求", "制約", "構成", "責務", "インタフェース", "状態", "異常処理", "判断理由", "検証方法"]
+
+[profile.specification]
+title = "仕様書"
+items = ["規範性", "用語定義", "適用範囲", "状態遷移", "入力・出力", "例外", "適合判定"]
+
+[profile.api-reference]
+title = "APIリファレンス"
+items = ["引数", "返値", "事前条件", "事後条件", "エラー", "所有権", "並行性", "版"]
+
+[profile.research]
+title = "調査報告書"
+items = ["問い", "調査範囲", "一次資料", "導出", "反証", "未解決事項"]
+
+[profile.runbook]
+title = "運用手順書"
+items = ["対象環境", "前提", "手順", "判定基準", "ロールバック", "エスカレーション"]
+
+[profile.test-spec]
+title = "テスト仕様書"
+items = ["要求ID", "前提", "操作", "期待値", "判定条件", "境界値", "再現性"]
+
+[profile.readme]
+title = "README"
+items = ["目的", "対象", "導入", "最小の使用例", "制約", "詳細への参照"]
+
+[profile.adr]
+title = "技術判断記録（ADR）"
+items = ["背景", "選択肢", "判断理由", "採用結果", "トレードオフ"]

@@ -1,0 +1,6 @@
+[submodule "vendor/yomiyasu"]
+	path = vendor/yomiyasu
+	url = https://github.com/nanaism/yomiyasu.git
+[submodule "vendor/japanese-tech-writing"]
+	path = vendor/japanese-tech-writing
+	url = https://github.com/hikimay/japanese-tech-writing.git

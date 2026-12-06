@@ -1,0 +1,95 @@
+# Built-in glossary: GENERAL EXAMPLES ONLY.
+# status = "example" means the entry is an illustration from the design input,
+# not a verified standard translation. All entries use policy = "suggest", so
+# lint reports candidates only and never deterministic errors. Projects put
+# confirmed decisions in their own glossary (style.term_policy) and can turn
+# this file off with style.use_builtin_glossary = false or with
+# disable_builtin = ["id", ...] in the project glossary.
+#
+# Fields: id, source (original term), preferred, variants, context, policy
+# (exact | suggest | preserve), status (confirmed | provisional |
+# needs-review | example), reason, protected (strings near which a match is
+# ignored, e.g. identifiers), evidence = [{title, locator, url, accessed_at}]
+schema_version = 1
+
+[[term]]
+id = "physical-address"
+source = "physical address"
+preferred = "物理アドレス"
+variants = ["物理住所"]
+context = "メモリの物理アドレス空間上の位置"
+policy = "suggest"
+status = "example"
+reason = "「住所」は address の一般語義の直訳で、技術文脈では使われない"
+
+[[term]]
+id = "scatter-gather"
+source = "scatter-gather"
+preferred = "Scatter-Gather"
+variants = ["散布収集", "散布・収集"]
+context = "複数の非連続バッファをまとめて転送する DMA / I/O の方式"
+policy = "suggest"
+status = "example"
+reason = "定着していない直訳を避け、原語またはカタカナを用いる"
+
+[[term]]
+id = "memory-barrier"
+source = "memory barrier"
+preferred = "メモリバリア"
+variants = ["記憶障壁", "メモリ障壁"]
+context = "メモリアクセスの順序付けを強制する命令・機構"
+policy = "suggest"
+status = "example"
+reason = "慣用性を確認していない直訳を避ける"
+
+[[term]]
+id = "backend"
+source = "backend"
+preferred = "バックエンド"
+variants = ["後端"]
+context = "ソフトウェア構成要素としての backend"
+policy = "suggest"
+status = "example"
+reason = "構成要素名の直訳は使われない"
+
+[[term]]
+id = "kick"
+source = "kick"
+preferred = "kick"
+variants = ["蹴り", "蹴る"]
+context = "VirtIO でドライバがデバイスに新しいバッファを通知する操作"
+policy = "suggest"
+status = "example"
+reason = "仕様上の用語を直訳すると意味が伝わらない。必要なら「通知（kick）」と説明を併記する"
+protected = ["kick()", "virtqueue_kick"]
+
+[[term]]
+id = "request-completion-order"
+source = "completion order"
+preferred = "完了順序"
+variants = ["終わる順番"]
+context = "リクエストの完了順序を述べる技術的文脈"
+policy = "suggest"
+status = "example"
+reason = "定着した技術的な表現を優先する"
+protected = ["completion_order"]
+
+[[term]]
+id = "uncacheable"
+source = "uncacheable"
+preferred = "キャッシュ不可"
+variants = ["非キャッシュ可能"]
+context = "メモリ属性としての uncacheable（アーキテクチャの正式名称があればそれに従う）"
+policy = "suggest"
+status = "example"
+reason = "不自然な否定の合成語を避ける"
+
+[[term]]
+id = "interrupt-delivery-path"
+source = "interrupt delivery path"
+preferred = "割り込みの伝達経路"
+variants = ["割り込みが届く道筋"]
+context = "見出しや概念名として割り込みの伝達経路を指す場合"
+policy = "suggest"
+status = "example"
+reason = "見出しでは検索の手掛かりになる概念名を使う。本文での平易な補足説明は許容する"

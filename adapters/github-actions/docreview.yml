@@ -1,0 +1,25 @@
+# Example workflow for a repository that installed the skill (copy this file to
+# .github/workflows/). It runs the deterministic part only: inventory + lint on
+# pull requests, and the ledger gate when a review run is committed.
+# CI never lets an AI decide pass/fail; it checks ledger consistency, lint and
+# blocking findings. Enforcing a full review is a per-project decision.
+name: docreview
+on:
+  pull_request:
+    paths: ["**/*.md", "docreview.toml", "glossary.toml"]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Inventory (changed scope) and lint
+        run: |
+          SKILL=skills/technical-document-review
+          python3 $SKILL/scripts/docreview.py inventory --root . --out .docreview/ci \
+            --scope changed --base origin/${{ github.base_ref }}
+          python3 $SKILL/scripts/docreview.py lint --run .docreview/ci --strict
+      # Optional: gate a committed review run (uncomment when the project commits runs)
+      # - run: python3 skills/technical-document-review/scripts/docreview.py gate --run docs/review/run

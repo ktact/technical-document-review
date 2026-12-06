@@ -1,0 +1,24 @@
+{
+  "case": "E08",
+  "kind": "defect",
+  "profile": "book",
+  "expected": [
+    {
+      "lines": [
+        5,
+        8
+      ],
+      "rules": [
+        "FIG"
+      ],
+      "severity": "P2",
+      "critical": false,
+      "rationale": "矢印の向きが本文（Driver→Device）と逆",
+      "acceptable_fix": "Driver -->|kick| Device",
+      "id": "E08-1"
+    }
+  ],
+  "must_not_flag_lines": [
+    3
+  ]
+}

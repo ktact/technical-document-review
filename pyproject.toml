@@ -1,0 +1,13 @@
+[project]
+name = "technical-document-review"
+version = "0.3.0"  # keep in sync with skills/technical-document-review/SKILL.md metadata.version (checked by tests)
+description = "Agent Skill and tooling for traceable review of Japanese technical documents (Markdown)"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []  # runtime is stdlib only; see docs/decisions/0002-stdlib-only.md
+
+[project.optional-dependencies]
+dev = ["markdown-it-py>=3"]  # optional cross-check of block boundaries in tests/unit/test_parser.py
+
+[tool.unittest]
+# python3 -m unittest discover -s tests -t .

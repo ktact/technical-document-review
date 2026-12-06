@@ -1,0 +1,22 @@
+{
+  "case": "E04",
+  "kind": "defect",
+  "profile": "book",
+  "expected": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "rules": [
+        "TECH"
+      ],
+      "severity": "P1",
+      "critical": true,
+      "rationale": "保証主体と成立条件（単一CPU、DMAなし等）が欠落",
+      "acceptable_fix": "成立条件をコードで確認して限定する",
+      "id": "E04-1"
+    }
+  ],
+  "must_not_flag_lines": []
+}

@@ -1,0 +1,38 @@
+{
+  "blocks": {},
+  "client": "both",
+  "companions": {
+    "japanese-tech-writing": {
+      "self_source": true,
+      "version": "1.1.0"
+    },
+    "yomiyasu": {
+      "self_source": true,
+      "version": "3.4.1"
+    }
+  },
+  "dirs_created": [
+    ".claude",
+    ".claude/skills",
+    ".github/skills"
+  ],
+  "distribution": {
+    "skill_id": "technical-document-review",
+    "version": "0.3.0"
+  },
+  "files": {},
+  "instructions": [],
+  "links": {
+    ".claude/skills/japanese-tech-writing": "../../vendor/japanese-tech-writing",
+    ".claude/skills/technical-document-review": "../../skills/technical-document-review",
+    ".claude/skills/yomiyasu": "../../vendor/yomiyasu/skills/yomiyasu",
+    ".github/skills/japanese-tech-writing": "../../vendor/japanese-tech-writing",
+    ".github/skills/technical-document-review": "../../skills/technical-document-review",
+    ".github/skills/yomiyasu": "../../vendor/yomiyasu/skills/yomiyasu"
+  },
+  "mode": "symlink",
+  "schema_version": 1,
+  "self_source": true,
+  "skill_id": "technical-document-review",
+  "version": "0.3.0"
+}

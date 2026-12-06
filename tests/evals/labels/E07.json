@@ -1,0 +1,24 @@
+{
+  "case": "E07",
+  "kind": "defect",
+  "profile": "book",
+  "expected": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "rules": [
+        "STRUCT"
+      ],
+      "severity": "P3",
+      "critical": false,
+      "rationale": "見出しが内容（volatile・メモリバリア・atomic）を示さない",
+      "acceptable_fix": "volatile・メモリバリア・atomic の役割",
+      "id": "E07-1"
+    }
+  ],
+  "must_not_flag_lines": [
+    5
+  ]
+}

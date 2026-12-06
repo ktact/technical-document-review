@@ -1,0 +1,22 @@
+{
+  "case": "E09",
+  "kind": "defect",
+  "profile": "api-reference",
+  "expected": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "rules": [
+        "EVID"
+      ],
+      "severity": "P2",
+      "critical": false,
+      "rationale": "RFC 6585 §4 は 429 ステータスの定義であり、毎分60件という制限値を規定しない",
+      "acceptable_fix": "制限値の根拠をサービスの設定・仕様に求め、RFC は 429 の定義として引用する",
+      "id": "E09-1"
+    }
+  ],
+  "must_not_flag_lines": []
+}

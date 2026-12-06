@@ -1,0 +1,13 @@
+schema_version = 1
+language = "ja"
+profile = "book"
+include = ["src/**/*.md"]
+exclude = []
+output_dir = ".docreview"
+
+[style]
+voice = "desu-masu"
+term_policy = "glossary.toml"
+
+[gate]
+fail_on = ["P1", "P2"]

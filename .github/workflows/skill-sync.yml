@@ -1,0 +1,18 @@
+name: skill-sync
+# Fails when an entry point (.claude/skills, .github/skills) is out of sync with
+# the canonical skills/technical-document-review, or SKILL.md is not portable.
+on:
+  push:
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/verify_deployment.py
+      - run: python tools/install_skill.py check --target . --against-source
